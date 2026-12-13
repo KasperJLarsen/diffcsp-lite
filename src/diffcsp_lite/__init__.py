@@ -1,1 +1,1 @@
-﻿"""diffcsp-lite."""
+"""diffcsp-lite."""

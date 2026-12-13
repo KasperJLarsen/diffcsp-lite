@@ -59,7 +59,7 @@ packages = ["src/diffcsp_lite"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not slow'"
 markers = ["slow: tests that train for more than a few seconds"]
 
 [tool.ruff]
