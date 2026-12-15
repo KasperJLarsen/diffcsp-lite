@@ -1,0 +1,183 @@
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+from pymatgen.analysis.structure_matcher import StructureMatcher
+from pymatgen.core import Lattice
+
+from diffcsp_lite.data import (
+    DATASETS,
+    CrystalDataset,
+    build_structure,
+    collate_crystals,
+    load_cache,
+    preprocess_split,
+    save_cache,
+    structure_to_tensors,
+    tensors_to_structure,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURE_FILES = {"mp_20": FIXTURES / "mp_20_val32.csv", "perov_5": FIXTURES / "perov_5_val16.csv"}
+
+
+@pytest.fixture(scope="module", params=list(FIXTURE_FILES))
+def split(request, tmp_path_factory):
+    """(dataset name, CIF strings, preprocessed records) for one fixture file."""
+    name = request.param
+    cfg = DATASETS[name]
+    cache = tmp_path_factory.mktemp(name) / "fixture.pt"
+    records = preprocess_split(
+        FIXTURE_FILES[name],
+        niggli=cfg.niggli,
+        primitive=cfg.primitive,
+        formula_column=cfg.formula_column,
+        workers=1,
+        cache_path=cache,
+        progress=False,
+    )
+    cifs = pd.read_csv(FIXTURE_FILES[name])["cif"].tolist()
+    return name, cifs, records, cache
+
+
+def original_lattice_params_to_matrix(a, b, c, alpha, beta, gamma):
+    """Copy of the original's ``lattice_params_to_matrix`` (DiffCSP data_utils.py)."""
+    angles_r = np.radians([alpha, beta, gamma])
+    cos_alpha, cos_beta, cos_gamma = np.cos(angles_r)
+    sin_alpha, sin_beta, sin_gamma = np.sin(angles_r)
+    val = np.clip((cos_alpha * cos_beta - cos_gamma) / (sin_alpha * sin_beta), -1, 1)
+    gamma_star = np.arccos(val)
+    vector_a = [a * sin_beta, 0.0, a * cos_beta]
+    vector_b = [
+        -b * sin_alpha * np.cos(gamma_star),
+        b * sin_alpha * np.sin(gamma_star),
+        b * cos_alpha,
+    ]
+    vector_c = [0.0, 0.0, float(c)]
+    return np.array([vector_a, vector_b, vector_c])
+
+
+def test_fixture_sizes(split):
+    name, cifs, records, _ = split
+    assert len(records) == len(cifs) == {"mp_20": 32, "perov_5": 16}[name]
+
+
+def test_round_trip_every_fixture(split):
+    _, cifs, records, _ = split
+    matcher = StructureMatcher(stol=0.5, angle_tol=10, ltol=0.3)
+    for cif, r in zip(cifs, records, strict=True):
+        rebuilt = tensors_to_structure(r["frac_coords"], r["atom_types"], r["lengths"], r["angles"])
+        assert matcher.fit(rebuilt, build_structure(cif)), r["material_id"]
+
+
+def test_lattice_rebuilt_from_lengths_and_angles(split):
+    _, _, records, _ = split
+    for r in records:
+        params = [*r["lengths"].double().tolist(), *r["angles"].double().tolist()]
+        matrix = np.array(Lattice.from_parameters(*params).matrix)
+        rebuilt = torch.tensor(matrix, dtype=torch.float32)
+        torch.testing.assert_close(rebuilt, r["lattice"], rtol=1e-5, atol=1e-5)
+
+
+def test_lattice_convention_matches_original_formula(split):
+    _, _, records, _ = split
+    for r in records:
+        params = [*r["lengths"].double().tolist(), *r["angles"].double().tolist()]
+        expected = torch.from_numpy(original_lattice_params_to_matrix(*params)).float()
+        torch.testing.assert_close(r["lattice"], expected, rtol=1e-5, atol=1e-5)
+
+
+def test_dtypes_shapes_and_wrapping(split):
+    _, _, records, _ = split
+    for r in records:
+        n = r["num_atoms"]
+        assert isinstance(n, int) and n > 0
+        assert r["frac_coords"].shape == (n, 3) and r["frac_coords"].dtype == torch.float32
+        assert r["atom_types"].shape == (n,) and r["atom_types"].dtype == torch.long
+        assert r["lattice"].shape == (3, 3) and r["lattice"].dtype == torch.float32
+        assert r["lengths"].shape == (3,) and r["lengths"].dtype == torch.float32
+        assert r["angles"].shape == (3,) and r["angles"].dtype == torch.float32
+        assert (r["frac_coords"] >= 0).all() and (r["frac_coords"] < 1).all()
+        assert (r["atom_types"] >= 1).all()
+
+
+def test_all_columns_kept(split):
+    name, _, records, _ = split
+    columns = [c for c in pd.read_csv(FIXTURE_FILES[name]).columns if not c.startswith("Unnamed:")]
+    for r in records:
+        assert set(columns) <= set(r)
+        assert r["formula"] == r[DATASETS[name].formula_column]
+
+
+def test_wrapping_handles_unwrapped_and_float32_edge_coords():
+    s = build_structure(pd.read_csv(FIXTURE_FILES["perov_5"])["cif"][0])
+    s.replace(0, s.species[0], coords=[-0.25, 1.0 - 1e-9, 1.5])
+    frac = structure_to_tensors(s)["frac_coords"]
+    assert (frac >= 0).all() and (frac < 1).all()
+
+
+def test_collate(split):
+    _, _, records, _ = split
+    dataset = CrystalDataset(records)
+    loader = torch.utils.data.DataLoader(dataset, batch_size=5, collate_fn=collate_crystals)
+    batch = next(iter(loader))
+    b = 5
+    n_total = sum(r["num_atoms"] for r in records[:b])
+    assert batch["num_atoms"].shape == (b,)
+    assert int(batch["num_atoms"].sum()) == n_total
+    assert batch["F"].shape == (n_total, 3) and batch["F"].dtype == torch.float32
+    assert batch["Z"].shape == (n_total,) and batch["Z"].dtype == torch.long
+    assert batch["L"].shape == (b, 3, 3)
+    assert batch["lengths"].shape == batch["angles"].shape == (b, 3)
+    expected_batch = torch.cat(
+        [torch.full((r["num_atoms"],), i) for i, r in enumerate(records[:b])]
+    )
+    assert torch.equal(batch["batch"], expected_batch)
+    assert torch.equal(batch["F"][batch["batch"] == 1], records[1]["frac_coords"])
+    assert "material_id" not in batch["props"]
+    for v in batch["props"].values():
+        assert v.shape == (b,)
+    assert len(batch["material_id"]) == len(batch["formula"]) == b
+
+
+def test_property_columns_collated(split):
+    name, _, records, _ = split
+    batch = collate_crystals(records[:3])
+    assert DATASETS[name].prop in batch["props"]
+
+
+def test_cache_round_trip(split, tmp_path):
+    _, _, records, cache = split
+    # The fixture wrote a cache; loading it again must give equal records.
+    cfg_flags = load_cache(cache)
+    assert cfg_flags["niggli"] is True and cfg_flags["primitive"] is False
+    path = tmp_path / "copy.pt"
+    save_cache(records, path, niggli=True, primitive=False)
+    loaded = load_cache(path)["records"]
+    assert len(loaded) == len(records)
+    for a, b in zip(records, loaded, strict=True):
+        assert a.keys() == b.keys()
+        for k in a:
+            if isinstance(a[k], torch.Tensor):
+                assert torch.equal(a[k], b[k])
+            elif isinstance(a[k], float) and np.isnan(a[k]):
+                assert np.isnan(b[k])
+            else:
+                assert a[k] == b[k]
+
+
+def test_preprocess_split_uses_cache(split):
+    name, _, records, cache = split
+    cfg = DATASETS[name]
+    again = preprocess_split(
+        FIXTURE_FILES[name],
+        niggli=cfg.niggli,
+        primitive=cfg.primitive,
+        cache_path=cache,
+        progress=False,
+    )
+    assert len(again) == len(records)
+    with pytest.raises(ValueError):
+        preprocess_split(FIXTURE_FILES[name], niggli=False, cache_path=cache, progress=False)
