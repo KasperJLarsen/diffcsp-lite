@@ -1,0 +1,1009 @@
+Unnamed: 0.1,Unnamed: 0,material_id,cif,formula,heat_all,heat_ref,dir_gap,ind_gap,spacegroup.number,spacegroup.number.conv,cif.conv
+0,5168,18517,"# generated using pymatgen
+data_CdCuN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.27928426
+_cell_length_b   4.27928426
+_cell_length_c   4.27928426
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   CdCuN3
+_chemical_formula_sum   'Cd1 Cu1 N3'
+_cell_volume   78.36342504
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Cu  Cu0  1  0.00159044  0.00000000  -0.00000000  1
+  Cd  Cd1  1  0.50071723  0.50000000  0.50000000  1
+  N  N2  1  0.49959202  -0.00000000  0.50000000  1
+  N  N3  1  0.49959202  0.50000000  -0.00000000  1
+  N  N4  1  0.00071136  0.50000000  0.50000000  1
+",CuCdN3,2.76,2.709152583232041,0.0,0.0,99,221,"# generated using pymatgen
+data_CdCuN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.27928426
+_cell_length_b   4.27928426
+_cell_length_c   4.27928426
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   CdCuN3
+_chemical_formula_sum   'Cd1 Cu1 N3'
+_cell_volume   78.36342494
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Cd  Cd0  1  0.00000000  0.00000000  0.00000000  1.0
+  Cu  Cu1  1  0.50000000  0.50000000  0.50000000  1.0
+  N  N2  1  0.00000000  0.50000000  0.00000000  1.0
+  N  N3  1  0.00000000  0.00000000  0.50000000  1.0
+  N  N4  1  0.50000000  0.00000000  0.00000000  1.0
+"
+1,13718,15400,"# generated using pymatgen
+data_VIrO3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.96664225
+_cell_length_b   3.96664225
+_cell_length_c   3.96664225
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   VIrO3
+_chemical_formula_sum   'V1 Ir1 O3'
+_cell_volume   62.41214370
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  V  V0  1  0.17851999  -0.00000000  0.00000000  1
+  Ir  Ir1  1  0.49667426  0.50000000  0.50000000  1
+  O  O2  1  0.38776821  -0.00000000  0.50000000  1
+  O  O3  1  0.38776821  0.50000000  0.00000000  1
+  O  O4  1  -0.01182444  0.50000000  0.50000000  1
+",VIrO3,1.16,1.1536831733189914,0.0,0.0,99,99,"# generated using pymatgen
+data_VIrO3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.96664225
+_cell_length_b   3.96664225
+_cell_length_c   3.96664225
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   VIrO3
+_chemical_formula_sum   'V1 Ir1 O3'
+_cell_volume   62.41214376
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  V  V0  1  0.00000000  0.00000000  0.17851999  1.0
+  Ir  Ir1  1  0.50000000  0.50000000  0.49667426  1.0
+  O  O2  1  0.00000000  0.50000000  0.38776821  1.0
+  O  O3  1  0.50000000  0.00000000  0.38776821  1.0
+  O  O4  1  0.50000000  0.50000000  0.98817556  1.0
+"
+2,7146,3409,"# generated using pymatgen
+data_RuWNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.06619112
+_cell_length_b   4.06619112
+_cell_length_c   4.06619112
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   RuWNOF
+_chemical_formula_sum   'Ru1 W1 N1 O1 F1'
+_cell_volume   67.23003878
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ru  Ru0  1  -0.00041385  0.00000000  0.00000000  1
+  W  W1  1  0.50382210  0.50000000  0.50000000  1
+  F  F2  1  0.49902148  0.00000000  0.50000000  1
+  N  N3  1  0.50384472  0.50000000  0.00000000  1
+  O  O4  1  0.00422790  0.50000000  0.50000000  1
+",RuWOFN,1.1,1.1059760889280128,0.0,0.0,25,25,"# generated using pymatgen
+data_RuWNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.06619112
+_cell_length_b   4.06619112
+_cell_length_c   4.06619112
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   RuWNOF
+_chemical_formula_sum   'Ru1 W1 N1 O1 F1'
+_cell_volume   67.23003893
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ru  Ru0  1  0.00000000  0.00000000  0.99958615  1.0
+  W  W1  1  0.50000000  0.50000000  0.50382210  1.0
+  N  N2  1  0.50000000  0.00000000  0.50384472  1.0
+  O  O3  1  0.50000000  0.50000000  0.00422790  1.0
+  F  F4  1  0.00000000  0.50000000  0.49902148  1.0
+"
+3,7792,8226,"# generated using pymatgen
+data_MgTiSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.30498342
+_cell_length_b   4.30498342
+_cell_length_c   4.30498342
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   MgTiSO2
+_chemical_formula_sum   'Mg1 Ti1 S1 O2'
+_cell_volume   79.78375053
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Mg  Mg0  1  -0.28951384  0.00000000  -0.00000000  1
+  Ti  Ti1  1  0.61439029  0.50000000  0.50000000  1
+  S  S2  1  0.38985489  -0.00000000  0.50000000  1
+  O  O3  1  0.62168241  0.50000000  0.00000000  1
+  O  O4  1  0.01457587  0.50000000  0.50000000  1
+",MgTiO2S,0.5,0.483560025989744,3.0,2.9,25,25,"# generated using pymatgen
+data_MgTiSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.30498342
+_cell_length_b   4.30498342
+_cell_length_c   4.30498342
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   MgTiSO2
+_chemical_formula_sum   'Mg1 Ti1 S1 O2'
+_cell_volume   79.78375080
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Mg  Mg0  1  0.00000000  0.00000000  0.71048616  1.0
+  Ti  Ti1  1  0.50000000  0.50000000  0.61439029  1.0
+  S  S2  1  0.00000000  0.50000000  0.38985489  1.0
+  O  O3  1  0.50000000  0.00000000  0.62168241  1.0
+  O  O4  1  0.50000000  0.50000000  0.01457587  1.0
+"
+4,8130,6195,"# generated using pymatgen
+data_CuAsN2O
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83695485
+_cell_length_b   3.83695485
+_cell_length_c   3.83695485
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   CuAsN2O
+_chemical_formula_sum   'Cu1 As1 N2 O1'
+_cell_volume   56.48850331
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  As  As0  1  0.16003409  0.00000000  0.00000000  1
+  Cu  Cu1  1  0.50276712  0.50000000  0.50000000  1
+  N  N2  1  0.39142246  -0.00000000  0.50000000  1
+  N  N3  1  0.39142246  0.50000000  0.00000000  1
+  O  O4  1  -0.01408761  0.50000000  0.50000000  1
+",AsCuON2,1.62,1.618123883456713,0.0,0.0,99,99,"# generated using pymatgen
+data_CuAsN2O
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83695485
+_cell_length_b   3.83695485
+_cell_length_c   3.83695485
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   CuAsN2O
+_chemical_formula_sum   'Cu1 As1 N2 O1'
+_cell_volume   56.48850310
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Cu  Cu0  1  0.50000000  0.50000000  0.50276712  1.0
+  As  As1  1  0.00000000  0.00000000  0.16003409  1.0
+  N  N2  1  0.00000000  0.50000000  0.39142246  1.0
+  N  N3  1  0.50000000  0.00000000  0.39142246  1.0
+  O  O4  1  0.50000000  0.50000000  0.98591239  1.0
+"
+5,12910,11339,"# generated using pymatgen
+data_ScCoO2F
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83108594
+_cell_length_b   3.83108594
+_cell_length_c   3.83108594
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   ScCoO2F
+_chemical_formula_sum   'Sc1 Co1 O2 F1'
+_cell_volume   56.22968936
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Sc  Sc0  1  0.00031336  0.00000000  0.00000000  1
+  Co  Co1  1  0.50420334  0.50000000  0.50000000  1
+  F  F2  1  0.49992563  0.00000000  0.50000000  1
+  O  O3  1  0.50016376  0.50000000  0.00000000  1
+  O  O4  1  0.00446668  0.50000000  0.50000000  1
+",ScCoO2F,1.08,1.0499158267281132,0.0,0.0,25,25,"# generated using pymatgen
+data_ScCoO2F
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83108594
+_cell_length_b   3.83108594
+_cell_length_c   3.83108594
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   ScCoO2F
+_chemical_formula_sum   'Sc1 Co1 O2 F1'
+_cell_volume   56.22968919
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Sc  Sc0  1  0.00000000  0.00000000  0.00031336  1.0
+  Co  Co1  1  0.50000000  0.50000000  0.50420334  1.0
+  O  O2  1  0.50000000  0.00000000  0.50016376  1.0
+  O  O3  1  0.50000000  0.50000000  0.00446668  1.0
+  F  F4  1  0.00000000  0.50000000  0.49992563  1.0
+"
+6,4486,9475,"# generated using pymatgen
+data_RuPtSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.31309436
+_cell_length_b   4.31309436
+_cell_length_c   4.31309436
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   RuPtSO2
+_chemical_formula_sum   'Ru1 Pt1 S1 O2'
+_cell_volume   80.23555841
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ru  Ru0  1  0.17955844  -0.00000000  -0.00000000  1
+  Pt  Pt1  1  0.53416566  0.50000000  0.50000000  1
+  S  S2  1  0.38882520  0.00000000  0.50000000  1
+  O  O3  1  0.40911453  0.50000000  -0.00000000  1
+  O  O4  1  -0.00200316  0.50000000  0.50000000  1
+",RuPtO2S,1.64,1.63758497888089,0.0,0.0,25,25,"# generated using pymatgen
+data_RuPtSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.31309436
+_cell_length_b   4.31309436
+_cell_length_c   4.31309436
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   RuPtSO2
+_chemical_formula_sum   'Ru1 Pt1 S1 O2'
+_cell_volume   80.23555826
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ru  Ru0  1  0.00000000  0.00000000  0.17955844  1.0
+  Pt  Pt1  1  0.50000000  0.50000000  0.53416566  1.0
+  S  S2  1  0.00000000  0.50000000  0.38882520  1.0
+  O  O3  1  0.50000000  0.00000000  0.40911453  1.0
+  O  O4  1  0.50000000  0.50000000  0.99799684  1.0
+"
+7,1764,5406,"# generated using pymatgen
+data_LaSnNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.34120527
+_cell_length_b   4.34120527
+_cell_length_c   4.34120527
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaSnNOF
+_chemical_formula_sum   'La1 Sn1 N1 O1 F1'
+_cell_volume   81.81462867
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00126147  0.00000000  0.00000000  1
+  Sn  Sn1  1  0.50429325  0.50000000  0.50000000  1
+  F  F2  1  0.49959185  0.00000000  0.50000000  1
+  N  N3  1  0.50031834  0.50000000  0.00000000  1
+  O  O4  1  0.00431591  0.50000000  0.50000000  1
+",LaSnOFN,0.88,0.8859501902490521,0.0,0.0,25,25,"# generated using pymatgen
+data_LaSnNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.34120527
+_cell_length_b   4.34120527
+_cell_length_c   4.34120527
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaSnNOF
+_chemical_formula_sum   'La1 Sn1 N1 O1 F1'
+_cell_volume   81.81462887
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00000000  0.00000000  0.00126147  1.0
+  Sn  Sn1  1  0.50000000  0.50000000  0.50429325  1.0
+  N  N2  1  0.50000000  0.00000000  0.50031834  1.0
+  O  O3  1  0.50000000  0.50000000  0.00431591  1.0
+  F  F4  1  0.00000000  0.50000000  0.49959185  1.0
+"
+8,15894,4052,"# generated using pymatgen
+data_MnNiNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83634885
+_cell_length_b   3.83634885
+_cell_length_c   3.83634885
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   MnNiNOF
+_chemical_formula_sum   'Mn1 Ni1 N1 O1 F1'
+_cell_volume   56.46174239
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ni  Ni0  1  0.00025131  0.00000000  0.00000000  1
+  Mn  Mn1  1  0.50576136  0.50000000  0.50000000  1
+  F  F2  1  0.49973132  0.00000000  0.50000000  1
+  N  N3  1  0.49967734  0.50000000  0.00000000  1
+  O  O4  1  0.00436057  0.50000000  0.50000000  1
+",NiMnOFN,1.18,1.085192879764843,0.0,0.0,25,25,"# generated using pymatgen
+data_MnNiNOF
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83634885
+_cell_length_b   3.83634885
+_cell_length_c   3.83634885
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   MnNiNOF
+_chemical_formula_sum   'Mn1 Ni1 N1 O1 F1'
+_cell_volume   56.46174233
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Mn  Mn0  1  0.50000000  0.50000000  0.50576136  1.0
+  Ni  Ni1  1  0.00000000  0.00000000  0.00025131  1.0
+  N  N2  1  0.50000000  0.00000000  0.49967734  1.0
+  O  O3  1  0.50000000  0.50000000  0.00436057  1.0
+  F  F4  1  0.00000000  0.50000000  0.49973132  1.0
+"
+9,5614,15422,"# generated using pymatgen
+data_LaAuO3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.20059088
+_cell_length_b   4.20059088
+_cell_length_c   4.20059088
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaAuO3
+_chemical_formula_sum   'La1 Au1 O3'
+_cell_volume   74.11927395
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00072893  -0.00000000  -0.00000000  1
+  Au  Au1  1  0.50512900  0.50000000  0.50000000  1
+  O  O2  1  0.50041677  -0.00000000  0.50000000  1
+  O  O3  1  0.50041677  0.50000000  0.00000000  1
+  O  O4  1  0.00466473  0.50000000  0.50000000  1
+",LaAuO3,1.1,1.09029907147386,0.0,0.0,99,99,"# generated using pymatgen
+data_LaAuO3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.20059088
+_cell_length_b   4.20059088
+_cell_length_c   4.20059088
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaAuO3
+_chemical_formula_sum   'La1 Au1 O3'
+_cell_volume   74.11927377
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00000000  0.00000000  0.00072893  1.0
+  Au  Au1  1  0.50000000  0.50000000  0.50512900  1.0
+  O  O2  1  0.00000000  0.50000000  0.50041677  1.0
+  O  O3  1  0.50000000  0.00000000  0.50041677  1.0
+  O  O4  1  0.50000000  0.50000000  0.00466473  1.0
+"
+10,7267,17967,"# generated using pymatgen
+data_InSiN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.18677446
+_cell_length_b   4.18677446
+_cell_length_c   4.18677446
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   InSiN3
+_chemical_formula_sum   'In1 Si1 N3'
+_cell_volume   73.39030601
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Si  Si0  1  0.43314268  0.00000000  -0.00000000  1
+  In  In1  1  0.21081466  0.50000000  0.50000000  1
+  N  N2  1  0.39168700  0.00000000  0.50000000  1
+  N  N3  1  0.39168700  0.50000000  -0.00000000  1
+  N  N4  1  -0.27521865  0.50000000  0.50000000  1
+",SiInN3,2.08,2.036749939016267,0.0,0.0,99,99,"# generated using pymatgen
+data_InSiN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.18677446
+_cell_length_b   4.18677446
+_cell_length_c   4.18677446
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   InSiN3
+_chemical_formula_sum   'In1 Si1 N3'
+_cell_volume   73.39030604
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  In  In0  1  0.50000000  0.50000000  0.21081466  1.0
+  Si  Si1  1  0.00000000  0.00000000  0.43314268  1.0
+  N  N2  1  0.00000000  0.50000000  0.39168700  1.0
+  N  N3  1  0.50000000  0.00000000  0.39168700  1.0
+  N  N4  1  0.50000000  0.50000000  0.72478135  1.0
+"
+11,14190,6108,"# generated using pymatgen
+data_SrZrN2O
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.42391007
+_cell_length_b   4.42391007
+_cell_length_c   4.42391007
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   SrZrN2O
+_chemical_formula_sum   'Sr1 Zr1 N2 O1'
+_cell_volume   86.58025711
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Zr  Zr0  1  0.09742076  0.00000000  0.00000000  1
+  Sr  Sr1  1  0.59977290  0.50000000  0.50000000  1
+  N  N2  1  0.13588289  0.00000000  0.50000000  1
+  N  N3  1  0.13588289  0.50000000  -0.00000000  1
+  O  O4  1  0.10208252  0.50000000  0.50000000  1
+",ZrSrON2,2.0,1.5344492239102927,0.0,0.0,99,99,"# generated using pymatgen
+data_SrZrN2O
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.42391007
+_cell_length_b   4.42391007
+_cell_length_c   4.42391007
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   SrZrN2O
+_chemical_formula_sum   'Sr1 Zr1 N2 O1'
+_cell_volume   86.58025686
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Sr  Sr0  1  0.50000000  0.50000000  0.59977290  1.0
+  Zr  Zr1  1  0.00000000  0.00000000  0.09742076  1.0
+  N  N2  1  0.00000000  0.50000000  0.13588289  1.0
+  N  N3  1  0.50000000  0.00000000  0.13588289  1.0
+  O  O4  1  0.50000000  0.50000000  0.10208252  1.0
+"
+12,12553,9866,"# generated using pymatgen
+data_LiLaSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.23795731
+_cell_length_b   4.23795731
+_cell_length_c   4.23795731
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiLaSO2
+_chemical_formula_sum   'Li1 La1 S1 O2'
+_cell_volume   76.11490897
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00000000  0.00000000  0.00000000  1
+  Li  Li1  1  0.51000000  0.50000000  0.50000000  1
+  S  S2  1  0.50000000  0.00000000  0.50000000  1
+  O  O3  1  0.50000000  0.50000000  0.00000000  1
+  O  O4  1  0.00000000  0.50000000  0.50000000  1
+",LaLiO2S,1.3,1.0874848522117069,0.0,0.0,25,25,"# generated using pymatgen
+data_LiLaSO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.23795731
+_cell_length_b   4.23795731
+_cell_length_c   4.23795731
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiLaSO2
+_chemical_formula_sum   'Li1 La1 S1 O2'
+_cell_volume   76.11490908
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.50000000  0.50000000  0.51000000  1.0
+  La  La1  1  0.00000000  0.00000000  0.00000000  1.0
+  S  S2  1  0.00000000  0.50000000  0.50000000  1.0
+  O  O3  1  0.50000000  0.00000000  0.50000000  1.0
+  O  O4  1  0.50000000  0.50000000  0.00000000  1.0
+"
+13,1706,18312,"# generated using pymatgen
+data_YHgN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.52131000
+_cell_length_b   4.52131000
+_cell_length_c   4.52131000
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   YHgN3
+_chemical_formula_sum   'Y1 Hg1 N3'
+_cell_volume   92.42572250
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Hg  Hg0  1  0.00000000  0.00000000  0.00000000  1
+  Y  Y1  1  0.50000000  0.50000000  0.50000000  1
+  N  N2  1  0.50000000  0.00000000  0.50000000  1
+  N  N3  1  0.50000000  0.50000000  0.00000000  1
+  N  N4  1  0.00000000  0.50000000  0.50000000  1
+",HgYN3,2.04,2.035886406160934,0.0,0.0,221,221,"# generated using pymatgen
+data_YHgN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.52131000
+_cell_length_b   4.52131000
+_cell_length_c   4.52131000
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   YHgN3
+_chemical_formula_sum   'Y1 Hg1 N3'
+_cell_volume   92.42572274
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Y  Y0  1  0.50000000  0.50000000  0.50000000  1.0
+  Hg  Hg1  1  0.00000000  0.00000000  0.00000000  1.0
+  N  N2  1  0.50000000  0.00000000  0.50000000  1.0
+  N  N3  1  0.50000000  0.50000000  0.00000000  1.0
+  N  N4  1  0.00000000  0.50000000  0.50000000  1.0
+"
+14,10709,13328,"# generated using pymatgen
+data_GaAsO2F
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.94861753
+_cell_length_b   3.94861753
+_cell_length_c   3.94861753
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   GaAsO2F
+_chemical_formula_sum   'Ga1 As1 O2 F1'
+_cell_volume   61.56518752
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  As  As0  1  0.00041851  0.00000000  0.00000000  1
+  Ga  Ga1  1  0.50566781  0.50000000  0.50000000  1
+  F  F2  1  0.49968748  0.00000000  0.50000000  1
+  O  O3  1  0.49976187  0.50000000  0.00000000  1
+  O  O4  1  0.00441315  0.50000000  0.50000000  1
+",AsGaO2F,0.86,0.8640161144892516,2.0,1.1,25,25,"# generated using pymatgen
+data_GaAsO2F
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.94861753
+_cell_length_b   3.94861753
+_cell_length_c   3.94861753
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   GaAsO2F
+_chemical_formula_sum   'Ga1 As1 O2 F1'
+_cell_volume   61.56518768
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ga  Ga0  1  0.50000000  0.50000000  0.50566781  1.0
+  As  As1  1  0.00000000  0.00000000  0.00041851  1.0
+  O  O2  1  0.50000000  0.00000000  0.49976187  1.0
+  O  O3  1  0.50000000  0.50000000  0.00441315  1.0
+  F  F4  1  0.00000000  0.50000000  0.49968748  1.0
+"
+15,11261,16612,"# generated using pymatgen
+data_LaReN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.97371541
+_cell_length_b   3.97371541
+_cell_length_c   3.97371541
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaReN3
+_chemical_formula_sum   'La1 Re1 N3'
+_cell_volume   62.74661210
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00000000  0.00000000  0.00000000  1
+  Re  Re1  1  0.50000000  0.50000000  0.50000000  1
+  N  N2  1  0.50000000  0.00000000  0.50000000  1
+  N  N3  1  0.50000000  0.50000000  0.00000000  1
+  N  N4  1  0.00000000  0.50000000  0.50000000  1
+",LaReN3,-0.02,-0.0406370987553273,0.0,0.0,221,221,"# generated using pymatgen
+data_LaReN3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.97371541
+_cell_length_b   3.97371541
+_cell_length_c   3.97371541
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LaReN3
+_chemical_formula_sum   'La1 Re1 N3'
+_cell_volume   62.74661208
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  La  La0  1  0.00000000  0.00000000  0.00000000  1.0
+  Re  Re1  1  0.50000000  0.50000000  0.50000000  1.0
+  N  N2  1  0.50000000  0.00000000  0.50000000  1.0
+  N  N3  1  0.50000000  0.50000000  0.00000000  1.0
+  N  N4  1  0.00000000  0.50000000  0.50000000  1.0
+"
