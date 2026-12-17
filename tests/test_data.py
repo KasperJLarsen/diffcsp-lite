@@ -66,10 +66,25 @@ def test_fixture_sizes(split):
 
 def test_round_trip_every_fixture(split):
     _, cifs, records, _ = split
+    # DiffCSP's match-rate tolerances. They are lax, and so the strict checks below also
+    # require agreement up to float32 rounding.
     matcher = StructureMatcher(stol=0.5, angle_tol=10, ltol=0.3)
     for cif, r in zip(cifs, records, strict=True):
+        original = build_structure(cif)
         rebuilt = tensors_to_structure(r["frac_coords"], r["atom_types"], r["lengths"], r["angles"])
-        assert matcher.fit(rebuilt, build_structure(cif)), r["material_id"]
+        assert matcher.fit(rebuilt, original), r["material_id"]
+
+        # Strict: same atoms in the same order, same positions and lattice.
+        assert r["atom_types"].tolist() == list(original.atomic_numbers), r["material_id"]
+        diff = torch.from_numpy(rebuilt.frac_coords - original.frac_coords)
+        diff = (diff + 0.5) % 1.0 - 0.5  # 0.0 and 1.0 are the same position
+        assert diff.abs().max() < 1e-6, r["material_id"]
+        torch.testing.assert_close(
+            torch.from_numpy(np.array(rebuilt.lattice.matrix)),
+            torch.from_numpy(np.array(original.lattice.matrix)),
+            rtol=1e-5,
+            atol=1e-5,
+        )
 
 
 def test_lattice_rebuilt_from_lengths_and_angles(split):
