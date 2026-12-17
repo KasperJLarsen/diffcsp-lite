@@ -94,7 +94,9 @@ def structure_to_tensors(s: Structure) -> dict[str, Any]:
         Angstrom, ``angles`` (3,) float32 in degrees, and ``num_atoms`` (int).
     """
     frac = torch.from_numpy(np.mod(s.frac_coords, 1.0)).float()
-    frac = frac % 1.0  # float32 rounding can turn 0.99999999 into exactly 1.0
+    # Casting to float32 can round a value just below 1 (e.g. 0.99999999) up to exactly 1.0.
+    # Wrapping again maps it to 0.0, the same position, so coordinates stay in [0, 1) as per the CDVAE convention.
+    frac = frac % 1.0
     params = s.lattice.parameters
     return {
         "frac_coords": frac,
