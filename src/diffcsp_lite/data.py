@@ -3,9 +3,10 @@
 Preprocessing reproduces DiffCSP (github.com/jiaor17/DiffCSP, ``diffcsp/common/data_utils.py``,
 ``build_crystal``): parse the CIF, optionally take the primitive cell, optionally Niggli-reduce,
 then rebuild the lattice with ``Lattice.from_parameters(a, b, c, alpha, beta, gamma)``
-(pymatgen's default convention: c along z, a in the xz-plane). Both perov_5 and mp_20 use
-``niggli=True, primitive=False``. The original's CrystalNN bond graph is not computed: the
-denoiser uses a fully connected graph (see ``batching.py``).
+(pymatgen's default convention: c along z, a in the xz-plane). The flags of each dataset are
+read from ``configs/data/<dataset>.yaml``, as in the original's ``conf/data/``. The original's
+CrystalNN bond graph is not computed: the denoiser uses a fully connected graph
+(see ``batching.py``).
 
 Differences from the original that do not change the crystals: fractional coordinates are
 wrapped into [0, 1) and stored as float32, and every CSV column is kept.
@@ -18,13 +19,14 @@ import os
 import warnings
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import torch
+import yaml
 from pymatgen.core import Lattice, Structure
 from torch import Tensor
 from torch.utils.data import Dataset
@@ -36,27 +38,44 @@ CACHE_VERSION = 1
 TENSOR_KEYS = ("frac_coords", "atom_types", "lattice", "lengths", "angles", "num_atoms")
 
 
+DEFAULT_CONFIG_DIR = Path("configs/data")  # relative to the repository root
+
+
 @dataclass(frozen=True)
 class DatasetConfig:
-    """Preprocessing flags of one dataset, as in the original ``conf/data/<name>.yaml``."""
+    """Preprocessing settings of one dataset, read from ``configs/data/<name>.yaml``."""
 
-    niggli: bool
-    primitive: bool
-    formula_column: str
+    niggli: bool  # Niggli-reduce each cell
+    primitive: bool  # reduce to the primitive cell first
     prop: str  # the property the original trains on
+    formula_column: str  # CSV column holding the chemical formula
 
 
-DATASETS: dict[str, DatasetConfig] = {
-    "perov_5": DatasetConfig(
-        niggli=True, primitive=False, formula_column="formula", prop="heat_ref"
-    ),
-    "mp_20": DatasetConfig(
-        niggli=True,
-        primitive=False,
-        formula_column="pretty_formula",
-        prop="formation_energy_per_atom",
-    ),
-}
+def load_dataset_config(name: str, config_dir: str | Path = DEFAULT_CONFIG_DIR) -> DatasetConfig:
+    """Read ``<config_dir>/<name>.yaml`` into a :class:`DatasetConfig`.
+
+    Raises:
+        FileNotFoundError: if the file does not exist.
+        ValueError: if a setting is missing, unknown, or of the wrong type.
+    """
+    path = Path(config_dir) / f"{name}.yaml"
+    with open(path, encoding="utf-8") as f:
+        values = yaml.safe_load(f) or {}
+
+    expected = {f.name: f.type for f in fields(DatasetConfig)}
+    missing = expected.keys() - values.keys()
+    unknown = values.keys() - expected.keys()
+    if missing or unknown:
+        raise ValueError(f"{path}: missing {sorted(missing)}, unknown {sorted(unknown)}")
+    for key, type_name in expected.items():
+        if type(values[key]).__name__ != type_name:  # exact: YAML 'yes' or 1 is not a bool
+            raise ValueError(f"{path}: {key} must be {type_name}, got {values[key]!r}")
+    return DatasetConfig(**values)
+
+
+def available_datasets(config_dir: str | Path = DEFAULT_CONFIG_DIR) -> list[str]:
+    """Names of the datasets that have a config file, e.g. ``["mp_20", "perov_5"]``."""
+    return sorted(p.stem for p in Path(config_dir).glob("*.yaml"))
 
 
 def build_structure(cif: str, niggli: bool = True, primitive: bool = False) -> Structure:
@@ -95,7 +114,8 @@ def structure_to_tensors(s: Structure) -> dict[str, Any]:
     """
     frac = torch.from_numpy(np.mod(s.frac_coords, 1.0)).float()
     # Casting to float32 can round a value just below 1 (e.g. 0.99999999) up to exactly 1.0.
-    # Wrapping again maps it to 0.0, the same position, so coordinates stay in [0, 1) as per the CDVAE convention.
+    # Wrapping again maps it to 0.0, the same position, so coordinates stay in [0, 1),
+    # as per the CDVAE convention.
     frac = frac % 1.0
     params = s.lattice.parameters
     return {
@@ -176,16 +196,55 @@ def preprocess_split(
 ) -> list[dict[str, Any]]:
     """Preprocess one CSV split into records, cached as a ``.pt`` file.
 
-    Each record holds the keys of :func:`structure_to_tensors`, a ``formula`` key, and every
-    CSV column (``material_id``, ``cif``, properties, ...) except the unnamed index columns.
-    Records keep the CSV row order.
+    Returns one record (a dict) per crystal, i.e. per CSV row, in CSV row order:
+    ``records[i]`` comes from row ``i``. A record has three groups of keys.
+
+    1. Computed from the ``cif`` text by :func:`structure_to_tensors`; the model uses these:
+
+       ==============  ==========================================================
+       frac_coords     (N, 3) float32, fractional coordinates of each atom, in [0, 1)
+       atom_types      (N,) long, atomic number of each atom, same order
+       lattice         (3, 3) float32, lattice vectors as rows, in Angstrom
+       lengths         (3,) float32, a, b, c in Angstrom
+       angles          (3,) float32, alpha, beta, gamma in degrees
+       num_atoms       int, N
+       ==============  ==========================================================
+
+       ``lengths`` and ``angles`` determine ``lattice``; ``num_atoms`` equals
+       ``len(atom_types)``. They are stored for convenience.
+
+    2. Every CSV column, copied unchanged, except the two unnamed index columns
+       (leftover row numbers). For mp_20:
+
+       =========================  ===============================================
+       material_id                Materials Project ID, e.g. ``"mp-1221227"``
+       formation_energy_per_atom  eV/atom; the property the original trains on
+       band_gap                   eV
+       e_above_hull               eV/atom, energy above the convex hull (stability)
+       pretty_formula             chemical formula
+       elements                   text such as ``"['Co', 'Mn']"``, not a Python list
+       cif                        CIF text that group 1 is computed from
+       spacegroup.number          space group of this cell
+       spacegroup.number.conv     space group of the conventional cell
+       cif.conv                   CIF of the conventional cell; unused, as in original
+       =========================  ===============================================
+
+       perov_5 has ``material_id`` (an integer), ``cif``, ``formula``, ``heat_all``,
+       ``heat_ref`` (the property the original trains on), ``dir_gap``, ``ind_gap``,
+       ``spacegroup.number``, ``spacegroup.number.conv`` and ``cif.conv``.
+
+    3. ``formula``: a copy of the column named by ``formula_column``, so both datasets have
+       the same key (mp_20 calls it ``pretty_formula``, perov_5 already calls it
+       ``formula``).
+
+    So an mp_20 record has 6 + 10 + 1 = 17 keys and a perov_5 record 6 + 10 = 16.
 
     Call this under ``if __name__ == "__main__":`` when ``workers > 1`` (Windows spawns
     worker processes by re-importing the main module).
 
     Args:
         csv_path: path to a dataset CSV with a ``cif`` column.
-        niggli, primitive: preprocessing flags (see :data:`DATASETS`).
+        niggli, primitive: preprocessing flags (see :func:`load_dataset_config`).
         formula_column: CSV column copied into ``formula``.
         workers: worker processes; ``None`` uses all CPUs, ``1`` runs in-process.
         cache_path: where to cache; defaults to the CSV path with suffix ``.pt``.

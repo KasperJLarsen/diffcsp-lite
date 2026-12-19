@@ -1,0 +1,8 @@
+# perov_5 preprocessing settings.
+# niggli, primitive and prop are copied from the original DiffCSP conf/data/perov_5.yaml
+# (github.com/jiaor17/DiffCSP); formula_column is ours.
+
+niggli: true              # Niggli-reduce each cell
+primitive: false          # do not reduce to the primitive cell first
+prop: heat_ref            # property the original trains on
+formula_column: formula   # CSV column holding the chemical formula

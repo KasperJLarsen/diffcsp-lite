@@ -1,5 +1,6 @@
-"""Download the perov_5 and mp_20 CSVs used by DiffCSP into data/<dataset>/.
+"""Download the DiffCSP dataset CSVs into data/<dataset>/.
 
+Downloads every dataset that has a config in configs/data/ (perov_5 and mp_20).
 Source: github.com/jiaor17/DiffCSP (MIT), folder data/. Files that already exist are skipped.
 
 Usage:
@@ -15,8 +16,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from diffcsp_lite.data import DEFAULT_CONFIG_DIR, available_datasets
+
 BASE_URL = "https://raw.githubusercontent.com/jiaor17/DiffCSP/main/data"
-DATASETS = ("perov_5", "mp_20")
 SPLITS = ("train", "val", "test")
 
 
@@ -32,11 +34,12 @@ def download(url: str, dest: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--datasets", nargs="+", default=list(DATASETS), choices=DATASETS)
+    parser.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG_DIR)
+    parser.add_argument("--datasets", nargs="+", default=None, help="default: every config")
     parser.add_argument("--root", type=Path, default=Path("data"))
     args = parser.parse_args()
 
-    for dataset in args.datasets:
+    for dataset in args.datasets or available_datasets(args.config_dir):
         for split in SPLITS:
             dest = args.root / dataset / f"{split}.csv"
             if dest.exists():
