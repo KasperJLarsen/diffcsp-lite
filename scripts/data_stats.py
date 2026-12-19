@@ -21,7 +21,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 import torch  # noqa: E402
 from pymatgen.core import Element  # noqa: E402
 
-from diffcsp_lite.data import DATASETS, preprocess_split  # noqa: E402
+from diffcsp_lite.data import (  # noqa: E402
+    DEFAULT_CONFIG_DIR,
+    available_datasets,
+    load_dataset_config,
+    preprocess_split,
+)
 
 SPLITS = ("train", "val", "test")
 
@@ -65,14 +70,15 @@ def plot_split(records: list[dict], title: str, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--datasets", nargs="+", default=list(DATASETS), choices=list(DATASETS))
+    parser.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG_DIR)
+    parser.add_argument("--datasets", nargs="+", default=None, help="default: every config")
     parser.add_argument("--root", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path, default=Path("docs/figures"))
     args = parser.parse_args()
 
     rows = []
-    for name in args.datasets:
-        cfg = DATASETS[name]
+    for name in args.datasets or available_datasets(args.config_dir):
+        cfg = load_dataset_config(name, args.config_dir)
         for split in SPLITS:
             records = preprocess_split(
                 args.root / name / f"{split}.csv",

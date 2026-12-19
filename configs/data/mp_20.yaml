@@ -1,0 +1,8 @@
+# mp_20 preprocessing settings.
+# niggli, primitive and prop are copied from the original DiffCSP conf/data/mp_20.yaml
+# (github.com/jiaor17/DiffCSP); formula_column is ours.
+
+niggli: true                      # Niggli-reduce each cell
+primitive: false                  # do not reduce to the primitive cell first
+prop: formation_energy_per_atom   # property the original trains on
+formula_column: pretty_formula    # CSV column holding the chemical formula
