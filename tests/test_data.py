@@ -8,11 +8,11 @@ from pymatgen.analysis.structure_matcher import StructureMatcher
 from pymatgen.core import Lattice
 
 from diffcsp_lite.data import (
-    DATASETS,
     CrystalDataset,
     build_structure,
     collate_crystals,
     load_cache,
+    load_dataset_config,
     preprocess_split,
     save_cache,
     structure_to_tensors,
@@ -21,6 +21,28 @@ from diffcsp_lite.data import (
 
 FIXTURES = Path(__file__).parent / "fixtures"
 FIXTURE_FILES = {"mp_20": FIXTURES / "mp_20_val32.csv", "perov_5": FIXTURES / "perov_5_val16.csv"}
+CONFIG_DIR = Path(__file__).parents[1] / "configs" / "data"
+DATASETS = {name: load_dataset_config(name, CONFIG_DIR) for name in FIXTURE_FILES}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "niggli: true\nprimitive: false\nprop: x\n",  # formula_column missing
+        "niggli: true\nprimitive: false\nprop: x\nformula_column: f\nextra: 1\n",  # unknown key
+        "niggli: 1\nprimitive: false\nprop: x\nformula_column: f\n",  # 1 is not a bool
+        "niggli: 'true'\nprimitive: false\nprop: x\nformula_column: f\n",  # a string, not a bool
+    ],
+)
+def test_bad_config_is_rejected(tmp_path, text):
+    (tmp_path / "bad.yaml").write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_dataset_config("bad", tmp_path)
+
+
+def test_missing_config_is_rejected(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_dataset_config("nope", tmp_path)
 
 
 @pytest.fixture(scope="module", params=list(FIXTURE_FILES))
@@ -155,6 +177,21 @@ def test_collate(split):
     for v in batch["props"].values():
         assert v.shape == (b,)
     assert len(batch["material_id"]) == len(batch["formula"]) == b
+
+
+# Disabled until Milestone 3. collate_crystals currently also returns lengths, angles, props
+# (every numeric CSV column, including space group numbers), material_id and formula, so this
+# test would fail. Enable it only if collate_crystals is restricted to the training fields;
+# it then guards against extra fields, which could leak information about the target
+# structure, reaching training.
+#
+# TRAINING_FIELDS = {"F", "Z", "L", "batch", "num_atoms"}
+#
+#
+# def test_collate_returns_only_training_fields(split):
+#     _, _, records, _ = split
+#     batch = collate_crystals(records[:5])
+#     assert set(batch) == TRAINING_FIELDS
 
 
 def test_property_columns_collated(split):
