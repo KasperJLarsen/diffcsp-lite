@@ -46,6 +46,11 @@ def all_pairs_edges(num_atoms: Tensor) -> Tensor:
     ``edge_index[0]`` holds ``i``, the atom that receives the message when edge features are
     aggregated (as in the original CSPNet); ``edge_index[1]`` holds ``j``.
 
+    Self-pairs ``(i, i)`` are deliberately excluded, unlike the original CSPNet, whose fully
+    connected graph includes them. A single-atom crystal therefore has no pairs; if the lattice
+    enters the model only through pair messages, as in the original, that crystal's lattice is
+    never seen by the model.
+
     Args:
         num_atoms: (B,) long, atoms per crystal.
 
