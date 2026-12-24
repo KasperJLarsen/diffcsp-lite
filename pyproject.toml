@@ -16,6 +16,8 @@ dependencies = [
     "smact>=2.6",
     # Materials Project API: magnetic-density labels and augmentation set
     "mp-api>=0.46.5",
+    # Universal ML potential: relaxation and site magnetic moments
+    "chgnet>=0.4.2",
     # Training utilities
     "pyyaml>=6.0",
     "tqdm>=4.66",
