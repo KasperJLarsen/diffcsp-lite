@@ -12,8 +12,10 @@ dependencies = [
     "pandas>=2.1",
     # Crystal structures: CIF parsing, Niggli reduction, StructureMatcher
     "pymatgen>=2024.8.9",
-    # Charge-balance check for ab initio validity (Step 5)
+    # Charge-balance check for ab initio validity
     "smact>=2.6",
+    # Materials Project API: magnetic-density labels and augmentation set
+    "mp-api>=0.46.5",
     # Training utilities
     "pyyaml>=6.0",
     "tqdm>=4.66",
