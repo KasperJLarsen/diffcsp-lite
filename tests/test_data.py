@@ -1,3 +1,4 @@
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -5,7 +6,7 @@ import pandas as pd
 import pytest
 import torch
 from pymatgen.analysis.structure_matcher import StructureMatcher
-from pymatgen.core import Lattice
+from pymatgen.core import Composition, Element, Lattice
 
 from diffcsp_lite.data import (
     CrystalDataset,
@@ -20,7 +21,13 @@ from diffcsp_lite.data import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
-FIXTURE_FILES = {"mp_20": FIXTURES / "mp_20_val32.csv", "perov_5": FIXTURES / "perov_5_val16.csv"}
+FIXTURE_FILES = {
+    "mp_20": FIXTURES / "mp_20_val32.csv",
+    "perov_5": FIXTURES / "perov_5_val16.csv",
+    "mp_20_mp": FIXTURES / "mp_20_mp_val32.csv",  # 24 MP-20 rows + 8 augmentation rows
+}
+DATA = Path(__file__).parents[1] / "data"
+SPLITS = ("train", "val", "test")
 CONFIG_DIR = Path(__file__).parents[1] / "configs" / "data"
 DATASETS = {name: load_dataset_config(name, CONFIG_DIR) for name in FIXTURE_FILES}
 
@@ -83,7 +90,7 @@ def original_lattice_params_to_matrix(a, b, c, alpha, beta, gamma):
 
 def test_fixture_sizes(split):
     name, cifs, records, _ = split
-    assert len(records) == len(cifs) == {"mp_20": 32, "perov_5": 16}[name]
+    assert len(records) == len(cifs) == {"mp_20": 32, "perov_5": 16, "mp_20_mp": 32}[name]
 
 
 def test_round_trip_every_fixture(split):
@@ -198,6 +205,47 @@ def test_property_columns_collated(split):
     name, _, records, _ = split
     batch = collate_crystals(records[:3])
     assert DATASETS[name].prop in batch["props"]
+
+
+def test_magnetic_density_stays_with_its_crystal(tmp_path):
+    """After shuffling and collation, entry i of the magnetic density belongs to crystal i:
+    the value is the CSV's value for batch["material_id"][i], and the atoms of crystal i have
+    that row's formula."""
+    path = FIXTURE_FILES["mp_20_mp"]
+    cfg = DATASETS["mp_20_mp"]
+    records = preprocess_split(
+        path,
+        niggli=cfg.niggli,
+        primitive=cfg.primitive,
+        formula_column=cfg.formula_column,
+        workers=1,
+        cache_path=tmp_path / "fixture.pt",
+        progress=False,
+    )
+    csv = pd.read_csv(path, index_col=0).set_index("material_id")
+    order = torch.randperm(len(records), generator=torch.Generator().manual_seed(0))[:12]
+    batch = collate_crystals([records[i] for i in order])
+    density = batch["props"][cfg.prop]
+    assert density.shape == (12,)
+    for i, mid in enumerate(batch["material_id"]):
+        assert density[i].item() == pytest.approx(csv.at[mid, cfg.prop], rel=1e-12)
+        z = batch["Z"][batch["batch"] == i]
+        composition = Composition(Counter(Element.from_Z(int(n)).symbol for n in z))
+        assert composition.reduced_formula == csv.at[mid, "pretty_formula"]
+
+
+@pytest.mark.skipif(not (DATA / "mp_20_mp").exists(), reason="needs data/mp_20_mp (not in CI)")
+def test_mp_20_mp_material_ids_in_one_split_only():
+    ids = [
+        pd.read_csv(DATA / "mp_20_mp" / f"{s}.csv", usecols=["material_id"])["material_id"]
+        for s in SPLITS
+    ]
+    for s, part in zip(SPLITS, ids, strict=True):
+        assert not part.duplicated().any(), f"an ID appears twice in {s}"
+    for a in range(3):
+        for b in range(a + 1, 3):
+            shared = set(ids[a]) & set(ids[b])
+            assert not shared, f"{SPLITS[a]} and {SPLITS[b]} share {sorted(shared)[:5]}"
 
 
 def test_cache_round_trip(split, tmp_path):

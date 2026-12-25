@@ -1,0 +1,8 @@
+# mp_20_mp preprocessing settings: MP-20's IDs and splits with current Materials Project data,
+# plus the magnetic augmentation set (scripts/build_mp20_mp.py, scripts/fetch_augmentation.py).
+# niggli and primitive are as for mp_20 (copied from the original DiffCSP conf/data/mp_20.yaml).
+
+niggli: true                                # Niggli-reduce each cell
+primitive: false                            # do not reduce to the primitive cell first
+prop: total_magnetization_normalized_vol    # conditioning property: magnetic density, muB/A^3
+formula_column: pretty_formula              # CSV column holding the chemical formula

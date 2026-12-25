@@ -104,6 +104,43 @@ def build_structure(cif: str, niggli: bool = True, primitive: bool = False) -> S
     )
 
 
+ARRAY_KEYS = ("frac_coords", "atom_types", "lattice", "lengths", "angles")
+
+
+def structure_to_arrays(s: Structure) -> dict[str, Any]:
+    """Convert a Structure to numpy arrays (what :func:`structure_to_tensors` returns, as numpy).
+
+    Worker processes return these instead of tensors: sending torch tensors between processes
+    goes through torch's shared memory, which fails intermittently on Windows.
+
+    Returns:
+        dict with ``frac_coords`` (N, 3) float32 in [0, 1), ``atom_types`` (N,) int64,
+        ``lattice`` (3, 3) float32 with lattice vectors as rows, ``lengths`` (3,) float32 in
+        Angstrom, ``angles`` (3,) float32 in degrees, and ``num_atoms`` (int).
+    """
+    frac = np.mod(s.frac_coords, 1.0).astype(np.float32)
+    # Casting to float32 can round a value just below 1 (e.g. 0.99999999) up to exactly 1.0.
+    # Wrapping again maps it to 0.0, the same position, so coordinates stay in [0, 1),
+    # as per the CDVAE convention.
+    frac = np.mod(frac, np.float32(1.0))
+    params = s.lattice.parameters
+    return {
+        "frac_coords": frac,
+        "atom_types": np.array(s.atomic_numbers, dtype=np.int64),
+        "lattice": np.array(s.lattice.matrix, dtype=np.float32),
+        "lengths": np.array(params[:3], dtype=np.float32),
+        "angles": np.array(params[3:], dtype=np.float32),
+        "num_atoms": len(s),
+    }
+
+
+def _arrays_to_tensors(record: dict[str, Any]) -> dict[str, Any]:
+    """Replace the numpy arrays of :func:`structure_to_arrays` by tensors, in place."""
+    for key in ARRAY_KEYS:
+        record[key] = torch.from_numpy(record[key])
+    return record
+
+
 def structure_to_tensors(s: Structure) -> dict[str, Any]:
     """Convert a Structure to tensors.
 
@@ -112,20 +149,7 @@ def structure_to_tensors(s: Structure) -> dict[str, Any]:
         ``lattice`` (3, 3) float32 with lattice vectors as rows, ``lengths`` (3,) float32 in
         Angstrom, ``angles`` (3,) float32 in degrees, and ``num_atoms`` (int).
     """
-    frac = torch.from_numpy(np.mod(s.frac_coords, 1.0)).float()
-    # Casting to float32 can round a value just below 1 (e.g. 0.99999999) up to exactly 1.0.
-    # Wrapping again maps it to 0.0, the same position, so coordinates stay in [0, 1),
-    # as per the CDVAE convention.
-    frac = frac % 1.0
-    params = s.lattice.parameters
-    return {
-        "frac_coords": frac,
-        "atom_types": torch.tensor(s.atomic_numbers, dtype=torch.long),
-        "lattice": torch.tensor(np.array(s.lattice.matrix), dtype=torch.float32),
-        "lengths": torch.tensor(params[:3], dtype=torch.float32),
-        "angles": torch.tensor(params[3:], dtype=torch.float32),
-        "num_atoms": len(s),
-    }
+    return _arrays_to_tensors(structure_to_arrays(s))
 
 
 def tensors_to_structure(
@@ -156,10 +180,11 @@ def _plain(value: Any) -> Any:
 
 
 def _process_row(args: tuple[dict[str, Any], bool, bool, str]) -> dict[str, Any] | str:
-    """Worker: one CSV row -> record, or an error message. Top level so Windows can pickle it."""
+    """Worker: one CSV row -> record with numpy arrays (see :func:`structure_to_arrays`), or an
+    error message. Top level so Windows can pickle it."""
     row, niggli, primitive, formula_column = args
     try:
-        record = structure_to_tensors(build_structure(row["cif"], niggli, primitive))
+        record = structure_to_arrays(build_structure(row["cif"], niggli, primitive))
     except Exception as exc:  # report, never drop silently
         return f"{row.get('material_id')}: {type(exc).__name__}: {exc}"
     record.update(row)
@@ -280,6 +305,8 @@ def preprocess_split(
     if failures:
         raise RuntimeError(f"{len(failures)} CIFs failed to parse:\n" + "\n".join(failures))
 
+    # Workers return numpy arrays; tensors are made here, in the main process.
+    results = [_arrays_to_tensors(r) for r in results]
     save_cache(results, cache_path, csv=str(csv_path), niggli=niggli, primitive=primitive)
     return results
 
