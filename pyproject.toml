@@ -18,6 +18,8 @@ dependencies = [
     "mp-api>=0.46.5",
     # Universal ML potential: relaxation and site magnetic moments
     "chgnet>=0.4.2",
+    # Coverage fingerprints (CrystalNN "ops", Magpie) for the generation metrics; needs pandas<3
+    "matminer>=0.10.1",
     # Training utilities
     "pyyaml>=6.0",
     "tqdm>=4.66",

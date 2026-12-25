@@ -1,0 +1,203 @@
+EVALUATION METRICS
+==================
+
+Items 1-9 of milestone A3: the metrics of DiffCSP's scripts/compute_metrics.py and
+scripts/eval_utils.py, as implemented in src/diffcsp_lite/eval.py (tests: tests/test_eval.py).
+Written up from our discussion of 2026-12-25.
+
+DiffCSP evaluates two tasks:
+
+  * Structure prediction (CSP): the model is given a test crystal's list of atoms and must
+    predict its structure (fractional coordinates and lattice).        -> items 4-6
+  * Generation: the model invents whole crystals, atom types included. The generated set is
+    compared with the test set as a whole.                             -> items 7-9
+
+Our Block B1 diffuses atom types too, so both tasks apply to us. "Test crystals" are the
+rows of test.csv: 9,046 for MP-20, 8,757 for data/mp_20_mp/test.csv.
+
+
+A. BUILDING BLOCKS (computed for every crystal)
+-----------------------------------------------
+
+1. Composition validity                            eval.composition_validity
+   smact's charge-neutrality test plus its Pauling electronegativity test.
+   - A single element passes, and so does a composition made only of metals (an alloy).
+   - Otherwise: the formula is reduced (gcd of the counts), and the test passes if some
+     choice of one oxidation state per element makes it charge neutral and passes the
+     electronegativity test.
+   - More than 10^7 combinations of oxidation states: the test gives up and fails.
+   Examples: NaCl passes (Na+ Cl-); NaCl2 fails; Fe2O3 passes; Fe3Al passes (all metals).
+
+2. Structure validity                              eval.structure_validity
+   Every pair of atoms at least 0.5 A apart (periodic, nearest image), and cell volume at
+   least 0.1 A^3. Typical failure: two atoms placed on top of each other.
+
+3. Valid                                           eval.assess_crystal (.valid)
+   1 and 2 both hold, and the coverage fingerprints of item 9 can be computed.
+
+
+B. STRUCTURE PREDICTION (one test crystal, k predictions)
+---------------------------------------------------------
+
+4. Match rate                                      eval.match_rate_and_rmse
+   For each test crystal the model gets only its atom list (e.g. Fe, Fe, O, O, O, with the
+   true number of atoms), starts from random coordinates and a random lattice, and denoises
+   them into one predicted crystal.
+
+   pymatgen's StructureMatcher then decides whether prediction and true structure are the
+   same crystal described differently. It ignores:
+     - rotation of the whole crystal,
+     - translation of all atoms,
+     - a different but equivalent choice of unit cell (both are reduced to primitive cells),
+     - the order of the atoms.
+   It accepts the pair if
+     - lattice lengths agree within 30 % (ltol = 0.3) and angles within 10 deg
+       (angle_tol = 10), and
+     - after the best alignment every atom lies within 0.5 x (volume / atoms)^(1/3) of an
+       atom of the same element (stol = 0.5).
+   With pymatgen's default scale=True (kept by DiffCSP) both crystals are first rescaled to
+   the same volume per atom: the right shape at the wrong volume still matches.
+
+   Match rate = matched test crystals / all test crystals. An invalid prediction is a miss.
+
+5. RMSE                                            eval.match_rate_and_rmse
+   The RMS displacement of the atoms left after the best alignment, normalized by
+   (volume / atoms)^(1/3), averaged over the matched test crystals only.
+
+6. Match rate and RMSE with k samples              eval.match_rate_and_rmse
+   (DiffCSP's "multi_eval", class RecEvalBatch; the paper uses k = 20.)
+   - The sampler starts from random noise, so it is run k times per test crystal, giving k
+     different predictions.
+   - The test crystal is matched if at least one of the k predictions matches; its RMSE is
+     the smallest RMS displacement among the matching predictions.
+   - Why: one atom list can have several plausible structures (polymorphs), and the model
+     learns a distribution over them. k = 20 asks "is the true structure among the model's
+     candidates?", k = 1 "is the first guess right?". On MP-20 the paper's match rate rises
+     from about 51 % to about 78 % (numbers to be checked in the paper).
+   - It needs an oracle: picking the best of the 20 uses the true structure, which we have
+     only because the crystal is in test.csv. For a composition whose structure nobody knows
+     you cannot tell which candidate is right. So k = 20 is an optimistic upper bound. A fair
+     variant (not in DiffCSP; a possible Block C extra): rank the 20 by CHGNet energy, keep
+     the lowest, and score that one.
+   - Cost: k times the sampling, e.g. 20 x 8,757 = 175,000 generated crystals.
+
+
+C. GENERATION (generated set vs the whole test set)
+---------------------------------------------------
+
+7. Validity rates                                  eval.validity_rates
+   Over ALL generated crystals:
+     comp_valid    fraction passing item 1
+     struct_valid  fraction passing item 2
+     valid         fraction passing item 3
+   Example: of 10,000 generated, 8,500 pass smact, 9,990 the distance check, 8,480 both
+   -> 0.85, 0.999, 0.848.
+
+8. Wasserstein distances                           eval.wasserstein_metrics
+   - Draw 1,000 crystals at random from the valid generated ones (fewer than 1,000 valid:
+     error, as DiffCSP).
+   - For these and for every test crystal compute
+       density             mass of the cell / volume, g/cm^3
+       number of elements  distinct elements: Fe 1, Fe2O3 2, BaTiO3 3
+   - Compare each pair of lists with scipy.stats.wasserstein_distance.
+
+   Example sizes: 2,000 test crystals and 1,000 generated give two comparisons, each of a
+   list of 1,000 numbers with a list of 2,000 numbers. The lists are unordered samples, not
+   vectors: no generated crystal is paired with a test crystal.
+
+   The Wasserstein distance is the smallest average distance values must be moved to turn
+   one histogram into the other; in 1-D it is the area between the two cumulative
+   distribution curves, in the units of the quantity. Zero = identical distributions.
+   Each histogram is first divided by its own total (fractions summing to 1), so different
+   list lengths do not matter.
+
+   Worked example (number of elements):
+
+     n   G count  G frac  test count  test frac   G cumul.  test cumul.  |diff|
+     1      50     0.05       100       0.05        0.05       0.05       0
+     2     300     0.30       800       0.40        0.35       0.45       0.10
+     3     500     0.50       900       0.45        0.85       0.90       0.05
+     4     150     0.15       200       0.10        1.00       1.00       0
+        (1,000)             (2,000)                                    sum 0.15
+
+   As moving mass: take 0.10 from n = 2; move 0.05 to n = 3 (cost 0.05) and 0.05 to n = 4
+   (cost 0.10); total 0.15.
+
+   Low distances = the generated crystals have the same distribution of density and number
+   of elements as test.csv. Distributions only: a model can match the density histogram
+   with absurd crystals, hence items 7 and 9 alongside.
+
+   For us: meaningful for the unconditional model (w = 0). Under magnetic guidance the
+   distribution is meant to shift (more transition metals, denser), so a larger density
+   distance is then expected, not a defect.
+
+9. Coverage (COV-R, COV-P, AMSD, AMCD)             eval.coverage, eval.evaluate_generation
+   Step 1, two fingerprints per crystal (matminer):
+     structure fingerprint, 61 numbers   eval.structure_fingerprint
+       CrystalNNFingerprint.from_preset("ops"), per atom: for each coordination number the
+       CrystalNN weight of that number, and how close the neighbours are to ideal shapes
+       (tetrahedral, octahedral, square planar, ...). Averaged over the atoms.
+       Example, Na in NaCl: weight of 6 neighbours 1.0, octahedral 1.0, small partial
+       scores for other shapes.
+     composition fingerprint, 132 numbers   eval.composition_fingerprint
+       ElementProperty.from_preset("magpie"): 22 element properties (electronegativity,
+       radius, group, melting point, ...) x 6 statistics over the formula, weighted by atom
+       fraction (minimum, maximum, range, mean, mean absolute deviation, mode). Then
+       standardized with DiffCSP's fixed table (src/diffcsp_lite/comp_scaler.py), so
+       melting points in kelvin do not swamp electronegativities; missing data -> 0.
+
+   Step 2, two Euclidean distance matrices, generated x test (e.g. 1,000 x 2,000): one on
+   the structure fingerprints, one on the composition fingerprints.
+
+   Step 3, nearest neighbours and cutoffs (MP-20: structure 0.4, composition 10):
+     COV-R (recall)     fraction of test crystals whose nearest generated crystal is within
+                        0.4 in structure AND (separately) within 10 in composition.
+     COV-P (precision)  the same per generated crystal, towards the test set.
+     AMSD / AMCD        mean nearest structure / composition distance, in the recall and
+                        the precision direction (returned too; the paper reports only COV).
+
+   Quirks of DiffCSP's code, kept:
+     - The two minima are taken separately: a test crystal counts as covered when its
+       nearest generated crystal by structure differs from its nearest by composition.
+     - Invalid crystals are not filtered: coverage uses ALL generated crystals (not the
+       1,000 of item 8). Only crystals without fingerprints are dropped, and they still
+       count in COV-P's denominator.
+     - The cutoffs are fixed per dataset (from CDVAE), not tuned on our data. mp_20_mp uses
+       mp_20's.
+
+
+D. NOT IMPLEMENTED
+------------------
+
+10. Property Wasserstein distance (wdist_prop): item 8 on formation energy, predicted by a
+    property network DiffCSP trained separately. Skipped; Block C's CHGNet scoring of
+    magnetic density takes its place.
+--  Property optimization success rates (OptEval: SR5, SR10, SR15). Same network, not in our
+    plan. Skipped.
+--  get_fp_pdist (mean pairwise fingerprint distance): imported by compute_metrics.py but
+    never called.
+
+
+E. IMPLEMENTATION NOTES AND DEVIATIONS FROM DIFFCSP
+---------------------------------------------------
+
+- Validity in structure prediction (items 4-6): only the prediction is checked, for k = 1
+  and k > 1 alike. DiffCSP's k = 1 code (RecEval) also required the TRUE crystal to be
+  valid; its k > 1 code did not.
+- No fingerprint check in structure prediction: there "valid" = items 1 and 2.
+  DiffCSP computes fingerprints for every prediction; CrystalNN costs roughly 20-50 ms per
+  atom, i.e. hours for 20 x 8,757 predictions, and it rarely fails. A stricter mask can be
+  passed through the `valid` argument.
+- smact 4 differences: neutral_ratios returns a list (DiffCSP's smact returned
+  (bool, list)); elements without known oxidation states (He, Ne, Ar, Pm, At, Rn, Fr, Ra,
+  Es-Lr) have None, treated as "no state", so their compounds fail item 1 unless all metals.
+- Item 8's random draw takes a seeded numpy Generator (DiffCSP's was unseeded).
+- Item 1 caps the CSP match rate: the composition is given, so a test crystal whose
+  composition fails smact can never be matched, however good the prediction.
+  Measured: 90.95 % of MP-20's test crystals and 90.85 % of mp_20_mp's pass smact, so the
+  match rate can reach at most about 91 %. On the 32-crystal fixture, perfect predictions
+  score 0.84 (27/32; LiS4, PmMg, Dy2ZnCuSi2, Ho4Cu5P7 and Ba4Mg(Fe2O5)2 fail smact).
+  This is DiffCSP's rule, so our numbers stay comparable with the paper.
+- matminer 0.10.1 needs pandas < 3 (pandas went from 3.1.2 to 2.3.3); it is used only here.
+- Functions with a `workers` argument use a process pool; call them under
+  `if __name__ == "__main__":` (Windows).

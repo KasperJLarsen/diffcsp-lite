@@ -41,6 +41,8 @@ tests/
   a different convention silently changes the lattice distribution.
 - Type hints on public functions; docstrings that give tensor shapes.
 - Default dtype float32. Seed everything through one `seed_everything(seed)` helper.
+- **Conditioning property:** magnetic density in muB/A^3 (Materials Project field
+  `total_magnetization_normalized_vol`); a missing label means the null token.
 
 ## Testing rules
 - Every module gets tests. Fast tests (< 1 s each) run on CPU in CI; mark anything slower
@@ -51,20 +53,40 @@ tests/
 - Overfitting test before any GPU spend: train on 8 structures until loss ~ 0 and the
   sampler reproduces them.
 
-## Milestones (work on one at a time; stop and report when its "done when" holds)
-0. **Scaffold** — package layout, `batching.py` with tests, GitHub Actions running
-   `uv sync --extra cpu && uv run pytest` and ruff. *Done when:* CI is green.
-1. **Data** — download the `mp_20` and `perov_5` CSVs (train/val/test, one CIF per row) from the
-   original repo's `data/` folder; parse with pymatgen; cache tensors as `.pt`.
-   *Done when:* round-trip test (tensors -> Structure -> StructureMatcher matches original)
-   passes, and histograms of atom counts, lattice lengths and angles are saved.
-2. **Evaluation harness** — match rate / RMSE with
-   `StructureMatcher(stol=0.5, angle_tol=10, ltol=0.3)` (confirm against the original's
-   `compute_metrics.py`). *Done when:* it reproduces the original's numbers on structures
-   sampled from their pretrained checkpoint.
-3. **Model** — torus score (checked against finite differences), lattice DDPM (cosine, T=1000),
-   CSPNet, training loop, predictor-corrector sampler. *Done when:* symmetry and overfitting
-   tests pass.
-4. **GPU training** on RunPod (perov_5, then mp_20). Resumable checkpoints, wandb logging.
-5. **Ab initio generation** (atom-type diffusion) and stability metrics.
-6. **Extension.**
+## Milestones (work on one at a time; stop and report when it is done)
+Done: Scaffold (package layout, `batching.py`, CI) and Data (mp_20 / perov_5 download,
+preprocessing, `.pt` cache, round-trip test, histograms) — the old Milestones 0-1.
+
+A. **Data and metrics:** magnetic-density labels, augmented training set, metric code,
+   CHGNet check.
+   - A1. **Labels and augmentation set:** fetch the magnetic density of every MP-20 crystal
+     from the Materials Project, and fetch extra magnetic crystals to add to training.
+     Stop and report.
+     Decided: MP's current data is trusted over MP-20. MP-20 acts only as a filter on MP
+     (which material_ids, in which split). `data/mp_20_mp/{train,val,test}.csv`
+     (scripts/build_mp20_mp.py) has MP-20's columns filled from MP, plus
+     total_magnetization, total_magnetization_normalized_vol, spacegroup.symbol and
+     structure_run_type. Dropped: IDs MP no longer serves, structures with > 20 atoms, and
+     duplicates (StructureMatcher, project tolerances, within a reduced formula, across all
+     splits; one crystal kept per group, from test, else val, else train).
+   - A2. **Dataset:** split the augmentation set 60/20/20 and add the parts to
+     `mp_20_mp` train, val and test, so all three splits have the same share of magnetic
+     crystals (no separate mag_val split; "val with density >= 0.05" serves that purpose).
+     Check for duplicates and cross-split matches as above. Then pass the magnetic density
+     through to each batch.
+   - A3. **Metrics:** copy DiffCSP's match rate, RMSE, validity and coverage
+     definitions (its `scripts/compute_metrics.py`) into `eval.py`.
+     Decided: matminer is a dependency (coverage fingerprints only; it needs pandas<3, so
+     pandas is 2.3.3). The metrics, with worked examples and our deviations from DiffCSP,
+     are explained in `docs/evaluation_metrics.txt`.
+   - A4. **CHGNet check:** relax one structure with CHGNet and print its magnetic density.
+B1. **Diffusion components** (torus score, lattice DDPM, one-hot atom-type diffusion) and
+    CSPNet with a property embedding plus a learned null embedding, added to the time
+    embedding.
+B2. **Training loop** with label dropout (p=0.15), EMA, bf16, resumable checkpoints; guided
+    sampler for classifier-free guidance (eps = eps_null + w*(eps_cond - eps_null), applied
+    to lattice, coordinate and atom-type outputs; cond and null evaluated as one doubled
+    batch).
+C. **Evaluation:** unconditional (w=0) metrics vs the DiffCSP paper; guidance sweep over
+   w and target magnetic density, scored after CHGNet relaxation; comparison with MatterGen
+   dft_mag_density.
