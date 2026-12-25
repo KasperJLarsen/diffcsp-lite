@@ -3,7 +3,7 @@
 Atoms of all crystals in a batch are concatenated into one tensor of length ``N_total``.
 ``num_atoms`` (B,) gives the atom count of each crystal and ``batch`` (N_total,) gives the
 crystal index of each atom. Graphs are fully connected within a crystal: every ordered pair
-``(i, j)`` with ``i != j``.
+``(i, j)``, including the self-pairs ``(i, i)``, as in the original CSPNet.
 """
 
 from __future__ import annotations
@@ -40,22 +40,22 @@ def crystal_offsets(num_atoms: Tensor) -> Tensor:
 
 
 def all_pairs_edges(num_atoms: Tensor) -> Tensor:
-    """All ordered atom pairs ``(i, j)``, ``i != j``, within each crystal.
+    """All ordered atom pairs ``(i, j)`` within each crystal, self-pairs ``(i, i)`` included.
 
-    Edges are grouped by ``i`` in increasing order, with ``j`` increasing within each group.
-    ``edge_index[0]`` holds ``i``, the atom that receives the message when edge features are
-    aggregated (as in the original CSPNet); ``edge_index[1]`` holds ``j``.
+    Edges are grouped by ``i`` in increasing order, with ``j`` increasing within each group:
+    the same edge list as the original CSPNet's fully connected graph (``dense_to_sparse`` of a
+    block-diagonal matrix of ones). ``edge_index[0]`` holds ``i``, the atom that receives the
+    message when edge features are aggregated; ``edge_index[1]`` holds ``j``.
 
-    Self-pairs ``(i, i)`` are deliberately excluded, unlike the original CSPNet, whose fully
-    connected graph includes them. A single-atom crystal therefore has no pairs; if the lattice
-    enters the model only through pair messages, as in the original, that crystal's lattice is
-    never seen by the model.
+    Self-pairs are kept because the lattice enters CSPNet only through pair messages (the Gram
+    matrix on each edge): without them a single-atom crystal would have no edges, and the
+    network would never see its lattice.
 
     Args:
         num_atoms: (B,) long, atoms per crystal.
 
     Returns:
-        edge_index: (2, E) long, with ``E = sum(n * (n - 1))`` over crystals.
+        edge_index: (2, E) long, with ``E = sum(n * n)`` over crystals.
     """
     num_atoms = num_atoms.long()
     device = num_atoms.device
@@ -70,9 +70,7 @@ def all_pairs_edges(num_atoms: Tensor) -> Tensor:
     block_start = torch.cumsum(pairs_per_atom, dim=0) - pairs_per_atom  # (N,)
     local_j = torch.arange(src.numel(), device=device) - block_start[src]  # (P,)
     dst = crystal_offsets(num_atoms)[batch[src]] + local_j  # (P,)
-
-    keep = src != dst
-    return torch.stack([src[keep], dst[keep]], dim=0)
+    return torch.stack([src, dst], dim=0)
 
 
 def scatter_mean(src: Tensor, index: Tensor, dim_size: int) -> Tensor:

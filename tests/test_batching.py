@@ -16,8 +16,7 @@ def brute_force_edges(num_atoms: list[int]) -> list[tuple[int, int]]:
     for n in num_atoms:
         for i in range(start, start + n):
             for j in range(start, start + n):
-                if i != j:
-                    edges.append((i, j))
+                edges.append((i, j))
         start += n
     return edges
 
@@ -31,9 +30,23 @@ def test_batch_index_and_offsets():
 def test_edges_small_example():
     edge_index = all_pairs_edges(torch.tensor([2, 3]))
     assert edge_index.tolist() == [
-        [0, 1, 2, 2, 3, 3, 4, 4],
-        [1, 0, 3, 4, 2, 4, 2, 3],
+        [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+        [0, 1, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4],
     ]
+
+
+def test_single_atom_crystal_has_its_self_pair():
+    # The lattice reaches the model only through edges, so a one-atom crystal needs (i, i).
+    edge_index = all_pairs_edges(torch.tensor([1, 2, 1]))
+    assert edge_index.tolist() == [[0, 1, 1, 2, 2, 3], [0, 1, 2, 1, 2, 3]]
+
+
+def test_edges_match_original_dense_to_sparse():
+    # The original builds edges as the nonzero entries, row-major, of a block-diagonal matrix of
+    # ones (torch_geometric's dense_to_sparse); torch.nonzero gives the same order.
+    num_atoms = torch.tensor([3, 1, 2])
+    block = torch.block_diag(*[torch.ones(n, n) for n in num_atoms.tolist()])
+    assert torch.equal(all_pairs_edges(num_atoms), block.nonzero().T)
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -45,7 +58,7 @@ def test_edges_match_brute_force(seed):
 
     expected = brute_force_edges(num_atoms.tolist())
     assert edge_index.dtype == torch.long
-    assert edge_index.shape == (2, int((num_atoms * (num_atoms - 1)).sum()))
+    assert edge_index.shape == (2, int((num_atoms * num_atoms).sum()))
     assert [tuple(e) for e in edge_index.T.tolist()] == expected
 
 
@@ -54,7 +67,7 @@ def test_edges_properties():
     edge_index = all_pairs_edges(num_atoms)
     batch = batch_index(num_atoms)
     i, j = edge_index
-    assert (i != j).all()
+    assert int((i == j).sum()) == int(num_atoms.sum())  # one self-pair per atom
     assert (batch[i] == batch[j]).all()
     pairs = set(map(tuple, edge_index.T.tolist()))
     assert all((b, a) in pairs for a, b in pairs)
