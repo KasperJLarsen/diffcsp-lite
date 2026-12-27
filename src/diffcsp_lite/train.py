@@ -160,7 +160,10 @@ def _wandb_mode(mode: str) -> str:
         return "online"
     for name in (".netrc", "_netrc"):
         netrc = Path.home() / name
-        if netrc.exists() and "api.wandb.ai" in netrc.read_text(errors="ignore"):
+        text = netrc.read_text(errors="ignore") if netrc.exists() else ""
+        # `wandb login` stores the key under api.wandb.ai, or since CoreWeave's takeover
+        # under api.forge.coreweave.com
+        if "api.wandb.ai" in text or "coreweave.com" in text:
             return "online"
     return "offline"
 
