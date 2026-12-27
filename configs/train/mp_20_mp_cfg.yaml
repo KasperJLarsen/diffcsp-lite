@@ -1,0 +1,22 @@
+# Main run: mp_20_mp with magnetic-density labels and classifier-free guidance training
+# (label dropout 0.15). Everything else is DiffCSP's mp_20 setting (defaults in
+# src/diffcsp_lite/train.py): batch 256, Adam 1e-3, ReduceLROnPlateau 0.6 / 30 / 1e-4,
+# gradient clipping by value 0.5, 1000 epochs; plus EMA 0.999 and bf16 on the GPU.
+#   uv run --extra gpu python -m diffcsp_lite.train --config configs/train/mp_20_mp_cfg.yaml
+#   ... --resume   after an interruption
+
+run: mp_20_mp_cfg
+
+data:
+  dataset: mp_20_mp
+  labels: true           # y = total_magnetization_normalized_vol (configs/data/mp_20_mp.yaml)
+  num_workers: 4         # Linux pod (Windows always uses 0)
+
+train:
+  max_epochs: 1000
+  max_hours: 96          # stop cleanly after 4 days at most (deadline: project ends 8 Jan)
+  label_dropout: 0.15
+
+wandb:
+  project: diffcsp-lite
+  mode: auto

@@ -324,16 +324,33 @@ class CrystalDataset(Dataset):
         return self.records[index]
 
 
-def collate_crystals(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def _label(record: dict[str, Any], prop: str | None) -> float:
+    """The conditioning label of one record, NaN if there is none (or ``prop`` is None)."""
+    value = record.get(prop) if prop is not None else None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return math.nan
+    return float(value)
+
+
+def collate_crystals(records: Sequence[dict[str, Any]], prop: str | None = None) -> dict[str, Any]:
     """Concatenate crystals into one ragged batch (format of CLAUDE.md).
+
+    Args:
+        records: preprocessed records (see :func:`preprocess_split`).
+        prop: column used as the conditioning label ``y`` (e.g. the magnetic density
+            ``total_magnetization_normalized_vol``); None gives no labels. Bind it with
+            ``functools.partial`` for a DataLoader.
 
     Returns:
         dict with ``F`` (N_total, 3) float32, ``Z`` (N_total,) long, ``batch`` (N_total,) long,
         ``num_atoms`` (B,) long, ``L`` (B, 3, 3) float32, ``lengths`` and ``angles`` (B, 3)
-        float32, ``props`` mapping each numeric column shared by all records to a (B,) float64
-        tensor, and ``material_id`` / ``formula`` lists of length B.
+        float32; ``y`` (B,) float32, the label of each crystal, NaN where missing, and
+        ``has_y`` (B,) bool; ``props`` mapping each numeric column shared by all records to a
+        (B,) float64 tensor; and ``material_id`` / ``formula`` / ``source`` lists of length B
+        (``source`` is "mp20" or "aug" in mp_20_mp, None elsewhere).
     """
     num_atoms = torch.tensor([r["num_atoms"] for r in records], dtype=torch.long)
+    y = torch.tensor([_label(r, prop) for r in records], dtype=torch.float32)
     numeric = [
         k
         for k, v in records[0].items()
@@ -351,9 +368,12 @@ def collate_crystals(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "L": torch.stack([r["lattice"] for r in records]),
         "lengths": torch.stack([r["lengths"] for r in records]),
         "angles": torch.stack([r["angles"] for r in records]),
+        "y": y,
+        "has_y": torch.isfinite(y),
         "props": {
             k: torch.tensor([float(r[k]) for r in records], dtype=torch.float64) for k in numeric
         },
         "material_id": [r.get("material_id") for r in records],
         "formula": [r.get("formula") for r in records],
+        "source": [r.get("source") for r in records],
     }

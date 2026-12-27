@@ -1,0 +1,21 @@
+# Smoke run on perov_5 without labels (every crystal gets the null label): checks that the
+# losses fall, wandb logs, last.pt is written and --resume continues from it.
+# Values not given here are the defaults in src/diffcsp_lite/train.py (DiffCSP's mp_20 values).
+#   uv run --extra cpu python -m diffcsp_lite.train --config configs/train/perov_5_smoke.yaml
+#   uv run --extra cpu python -m diffcsp_lite.train --config configs/train/perov_5_smoke.yaml --resume
+
+run: perov_5_smoke
+
+data:
+  dataset: perov_5
+  labels: false          # no conditioning label: cond_mask is False everywhere
+
+train:
+  max_hours: 0.05        # 3 minutes per invocation
+  val_every_epochs: 1    # validate often, so a short run logs validation losses
+  checkpoint_minutes: 1  # write last.pt every minute (main run: 30)
+  log_every_steps: 5
+
+wandb:
+  project: diffcsp-lite
+  mode: auto             # online if logged in to wandb, else offline (files under checkpoints/)

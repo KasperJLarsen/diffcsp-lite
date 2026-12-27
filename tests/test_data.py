@@ -233,6 +233,25 @@ def test_magnetic_density_stays_with_its_crystal(tmp_path):
         composition = Composition(Counter(Element.from_Z(int(n)).symbol for n in z))
         assert composition.reduced_formula == csv.at[mid, "pretty_formula"]
 
+    # The explicit label y carries the same values, with has_y and source alongside.
+    labelled = collate_crystals([records[i] for i in order], prop=cfg.prop)
+    assert labelled["y"].dtype == torch.float32 and labelled["has_y"].all()
+    torch.testing.assert_close(labelled["y"], density.float())
+    assert labelled["source"] == [csv.at[m, "source"] for m in labelled["material_id"]]
+
+
+def test_missing_labels_become_nan_and_has_y_false(split):
+    _, _, records, _ = split
+    some = [dict(r) for r in records[:3]]
+    some[1]["label"] = None  # missing value
+    some[0]["label"], some[2]["label"] = 0.1, float("nan")
+    batch = collate_crystals(some, prop="label")
+    assert batch["has_y"].tolist() == [True, False, False]
+    assert batch["y"][0].item() == pytest.approx(0.1) and batch["y"][1:].isnan().all()
+    # Without prop every label is missing; perov_5 and mp_20 records have no source.
+    unlabelled = collate_crystals(records[:3])
+    assert not unlabelled["has_y"].any() and unlabelled["y"].isnan().all()
+
 
 @pytest.mark.skipif(not (DATA / "mp_20_mp").exists(), reason="needs data/mp_20_mp (not in CI)")
 def test_mp_20_mp_material_ids_in_one_split_only():
