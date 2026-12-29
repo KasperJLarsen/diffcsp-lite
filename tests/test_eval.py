@@ -271,3 +271,17 @@ def test_evaluate_generation_end_to_end():
     assert out["valid"] == 0.75 and out["comp_valid"] == 1.0 and out["struct_valid"] == 0.75
     assert out["wdist_density"] == pytest.approx(0.0, abs=1e-9)
     assert out["cov_recall"] == 1.0 and out["cov_precision"] == 0.75
+
+
+def test_generation_diagnostics():
+    nacl = rocksalt()  # 8 atoms, 22.4 A^3 per atom, 2 elements
+    sparse = Structure(Lattice.tetragonal(3.0, 40.0), ["Te"], [[0, 0, 0]])  # 360 A^3, 1 element
+    out = ev.generation_diagnostics([nacl, sparse, None, nacl], [nacl])
+    assert out["not_constructed"] == 0.25
+    gen = out["generated"]
+    assert gen["n"] == 3
+    assert gen["num_elements"] == {1: pytest.approx(1 / 3), 2: pytest.approx(2 / 3)}
+    assert gen["sparse"] == pytest.approx(1 / 3) and gen["long_edge"] == pytest.approx(1 / 3)
+    assert gen["median_volume_per_atom"] == pytest.approx(nacl.volume / 8)
+    ref = out["reference"]
+    assert ref["sparse"] == 0 and ref["long_edge"] == 0 and ref["num_elements"] == {2: 1.0}

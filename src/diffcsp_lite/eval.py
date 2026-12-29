@@ -507,3 +507,47 @@ def evaluate_generation(
         )
     )
     return metrics
+
+
+# --------------------------------------------------------------------------------------
+# Extra diagnostics (ours, not DiffCSP's)
+# --------------------------------------------------------------------------------------
+
+SPARSE_VOLUME_PER_ATOM = 35.0  # A^3; about twice the mp_20 median (18.6): "column" cells
+LONG_EDGE = 30.0  # A; 0.7% of mp_20_mp train and test cells have a longer edge
+
+
+def generation_diagnostics(
+    generated: Sequence[Structure | None], reference: Sequence[Structure]
+) -> dict[str, Any]:
+    """Shape statistics of the generated crystals next to the reference (test) crystals.
+
+    Args:
+        generated: (G,) all generated crystals, None where not constructed.
+        reference: (T,) the test crystals.
+
+    Returns, for "generated" (constructed crystals only) and "reference": the fraction of
+    crystals with 1, 2, ... distinct elements, the fraction with volume per atom above
+    SPARSE_VOLUME_PER_ATOM, the fraction with an edge longer than LONG_EDGE, and the medians
+    of density (g/cm^3) and volume per atom (A^3). Plus "not_constructed": the fraction of
+    generated crystals that are None.
+    """
+
+    def stats(structures: Sequence[Structure]) -> dict[str, Any]:
+        n = len(structures)
+        elements = Counter(len(s.composition) for s in structures)
+        return {
+            "n": n,
+            "num_elements": {k: elements[k] / n for k in sorted(elements)},
+            "sparse": sum(s.volume / len(s) > SPARSE_VOLUME_PER_ATOM for s in structures) / n,
+            "long_edge": sum(max(s.lattice.abc) > LONG_EDGE for s in structures) / n,
+            "median_density": float(np.median([s.density for s in structures])),
+            "median_volume_per_atom": float(np.median([s.volume / len(s) for s in structures])),
+        }
+
+    built = [s for s in generated if s is not None]
+    return {
+        "not_constructed": 1 - len(built) / len(generated),
+        "generated": stats(built),
+        "reference": stats(list(reference)),
+    }
