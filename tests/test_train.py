@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from diffcsp_lite.train import EMA, Trainer, load_config, p_num_atoms
+from diffcsp_lite.train import EMA, Trainer, load_config, load_for_sampling, p_num_atoms
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mp_20_mp_val32.csv"
 _CACHE: dict[str, Path] = {}
@@ -101,6 +101,20 @@ def test_checkpoint_contents_and_atomic_write(tmp_path):
     assert set(state["rng"]) == {"python", "numpy", "torch", "cuda", "noise"}
     assert state["step"] == 2 and state["y_scale"] == 0.25
     assert state["p_num_atoms"].sum().item() == pytest.approx(1.0)
+
+
+def test_load_for_sampling_picks_ema_or_raw_weights(tmp_path):
+    trainer = Trainer(tiny_config(tmp_path, max_steps=2))
+    trainer.fit()
+    path = trainer.run_dir / "last.pt"
+    state = torch.load(path, weights_only=False)
+    for weights, key in (("ema", "ema"), ("raw", "model")):
+        model = load_for_sampling(path, weights=weights)[0]
+        for name, tensor in model.state_dict().items():
+            assert torch.equal(tensor, state[key][name])
+    assert any(not torch.equal(state["ema"][k], state["model"][k]) for k in state["model"])
+    with pytest.raises(ValueError):
+        load_for_sampling(path, weights="best")
 
 
 def test_label_dropout_only_where_labels_exist(tmp_path):

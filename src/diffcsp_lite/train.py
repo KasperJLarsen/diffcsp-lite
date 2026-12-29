@@ -206,13 +206,19 @@ def build_diffusion(cfg: dict[str, Any]) -> Diffusion:
 
 
 def load_for_sampling(
-    path: str | Path, device: str | torch.device = "cpu"
+    path: str | Path, device: str | torch.device = "cpu", weights: str = "ema"
 ) -> tuple[CSPNet, Diffusion, Tensor, dict[str, Any]]:
-    """Model with the EMA weights, diffusion schedules, p(N) and config from a checkpoint."""
+    """Model, diffusion schedules, p(N) and config from a checkpoint.
+
+    weights: "ema" (the default, as for every reported result) or "raw" (the optimizer's
+    weights, for comparison).
+    """
+    if weights not in ("ema", "raw"):
+        raise ValueError(f"weights must be 'ema' or 'raw', not {weights!r}")
     state = torch.load(path, map_location="cpu", weights_only=False)
     cfg = state["config"]
     model = build_model(cfg)
-    model.load_state_dict(state["ema"])
+    model.load_state_dict(state["ema" if weights == "ema" else "model"])
     return (
         model.to(device).eval(),
         build_diffusion(cfg).to(device),

@@ -3,8 +3,10 @@
 Usage:
   uv run --extra cpu python scripts/generate.py --ckpt checkpoints/<run>/best.pt --n 100
       [--w 2.0 --target 0.1] [--batch_size 500] [--seed 0] [--step_lr 5e-6] [--out DIR]
+      [--weights raw]
 
-Uses the EMA weights and the atom-count distribution p(N) stored in the checkpoint. Writes
+Uses the EMA weights (--weights raw: the optimizer's weights, for comparison) and the
+atom-count distribution p(N) stored in the checkpoint. Writes
 <out>/samples.pt (atom_types, frac_coords, lattices, lengths, angles, num_atoms per crystal,
 plus w, target and seed) and one CIF per crystal in <out>/cif/. Default out:
 outputs/<run>/w<w>_y<target>_seed<seed>/.
@@ -35,12 +37,13 @@ def main() -> None:
     parser.add_argument("--step_lr", type=float, default=STEP_LR_GEN_MP20)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--bf16", action="store_true", help="run the network in bf16 (GPU)")
+    parser.add_argument("--weights", choices=["ema", "raw"], default="ema")
     parser.add_argument("--out", help="output directory")
     args = parser.parse_args()
     if args.w > 0 and args.target is None:
         parser.error("--w > 0 needs --target")
 
-    model, diffusion, p_n, cfg = load_for_sampling(args.ckpt, args.device)
+    model, diffusion, p_n, cfg = load_for_sampling(args.ckpt, args.device, args.weights)
     out = Path(args.out or f"outputs/{cfg['run']}/w{args.w:g}_y{args.target}_seed{args.seed}")
     (out / "cif").mkdir(parents=True, exist_ok=True)
     generator = torch.Generator().manual_seed(args.seed)
@@ -83,6 +86,7 @@ def main() -> None:
             "seed": args.seed,
             "ckpt": str(args.ckpt),
             "step_lr": args.step_lr,
+            "weights": args.weights,
         },
         out / "samples.pt",
     )
