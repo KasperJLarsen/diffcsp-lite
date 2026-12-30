@@ -48,9 +48,32 @@ magnetic augmentation set (1.7% of train), and the paper reports one run without
   20-atom crystal). Generated crystals average 3.45 elements (test: 3.00). Counting, per crystal,
   the elements that occur exactly once in the unit cell (in Fe3MnO5F, Mn and F: count 2) gives an
   average of 1.38 for generated crystals against 0.77 for test crystals. Larger cells show it most
-  (20 atoms: 4.14 elements vs 3.45). This looks like stray single-atom substitutions from the independent
-  per-atom argmax at the end of the type diffusion; DiffCSP shares the mechanism, ours shows it
-  more. Not investigated further.
+  (20 atoms: 4.14 elements vs 3.45). This looks like stray single-atom substitutions from the
+  independent per-atom argmax at the end of the type diffusion; DiffCSP shares the mechanism,
+  ours shows it more. Sampling precision is not the cause (C1 sampled in float32), and the
+  averaged (EMA) weights are not either (next section).
+
+## Averaged (EMA) vs raw weights (30 Dec)
+
+1,000 crystals sampled from best.pt with the raw optimizer weights (`generate.py --weights raw`,
+seed 0, float32), compared with 200 random subsets of 1,000 of the 10,000 EMA crystals (mean, and
+standard deviation from sampling noise). Wasserstein distances use all valid crystals.
+
+| | Raw | EMA | EMA spread (sd) | Test (mp20) |
+|---|---|---|---|---|
+| Composition validity | 78.7% | 82.9% | 1.1 | |
+| Structure validity | 97.7% | 99.7% | 0.16 | |
+| d_rho | 0.429 | 0.185 | 0.066 | |
+| d_elem | 0.458 | 0.482 | 0.037 | |
+| Mean elements per crystal | 3.38 | 3.45 | 0.04 | 3.00 |
+| Crystals with 6+ elements | 4.9% | 5.8% | 0.7 | 0.09% |
+| Single-atom elements per crystal | 1.35 | 1.38 | 0.04 | 0.77 |
+| ... in cells of 12+ atoms | 1.09 | 1.20 | 0.06 | 0.28 |
+
+- The broad element counts are the same with raw weights, so EMA does not cause them.
+- EMA improves validity and density: raw weights give 2 points fewer structurally valid crystals,
+  4 points fewer composition-valid ones, and d_rho 0.43 instead of 0.19, close to the paper's
+  0.35. Our lower d_rho than the paper's is therefore plausibly due to the EMA weights.
 
 ## Diagnostics (ours; eval.generation_diagnostics)
 
