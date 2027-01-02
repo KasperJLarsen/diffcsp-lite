@@ -2,7 +2,7 @@
 
 Usage (pod):
   uv run --extra gpu python scripts/relax_chgnet.py --samples outputs/c3/*/samples.pt \
-      [--workers 16] [--device cuda] [--limit 50] [--chunk 25]
+      [--workers 6] [--device cuda] [--limit 50] [--chunk 25]
 
 Each --samples file (generate.py's format: crystals with atom_types, frac_coords, lattice)
 gets <its folder>/chgnet/chunk<size>_XXXX.pt files and, when all chunks are done, chgnet.pt: one
@@ -13,19 +13,17 @@ pod loses at most the chunks in flight. --limit relaxes only the first crystals 
 (benchmark; its chunks are kept and reused by the full run). --retry_errors also redoes the
 crystals that failed in finished chunks.
 
-GPU memory and the CPU fallback. A GPU pod has CPU cores and RAM as well as its GPU (the RTX
-PRO 6000 pod: 32 cores, 188 GB). The fallback uses that CPU, on the same pod and inside the same
-worker process; nothing has to be arranged by hand. For each crystal a worker:
-  1. relaxes it on the GPU, within its memory share (0.9 / workers of the GPU's memory, about
-     3.6 GB with 24 workers on a 96 GB GPU);
-  2. if that runs out of memory, releases the GPU memory, loads a second copy of CHGNet on the
-     CPU (once per worker, a few seconds) and relaxes the same crystal there;
-  3. records the device used in the crystal's record ("device"); the summary counts the
-     crystals done on the CPU.
-Only crystals whose CHGNet graphs become very large (cells squeezed during relaxation, so each
-atom has many neighbours) should reach the CPU. They are slower there, but fit in RAM, and no
-longer make crystals in other workers fail, as happened in the first run (Dec 30) before the
-memory share existed: about 1,300 of 5,000 generated crystals failed with out-of-memory errors.
+GPU memory. Each worker may use a fixed share of the GPU's memory (--memory_fraction, default
+0.9 / workers: about 14 GB with 6 workers on a 96 GB GPU), so one crystal whose graph explodes
+cannot take the memory of the other workers. Graphs explode when a cell is squeezed during
+relaxation, so each atom has a huge number of neighbours within CHGNet's cutoff. A crystal that
+runs out of memory within its share is not retried: its record gets failed = "graph too large
+(GPU out of memory)" and no scores, and it counts as a failed relaxation (reported per
+configuration). --retry_errors does not redo such crystals.
+History: the first run (30 Dec, no memory share) lost about 1,300 of 5,000 generated crystals to
+out-of-memory errors caused by other workers. A CPU fallback was tried on 2 Jan and abandoned:
+the same graphs filled the pod's RAM (161 GB container limit), workers were killed, and 21
+crystals finished in 90 minutes.
 """
 
 from __future__ import annotations
@@ -65,27 +63,25 @@ def _load(device: str) -> tuple:
 
 
 def _relax_one(structure, fmax: float, steps: int) -> dict:
-    """Relax on the worker's device; on GPU out-of-memory, release it and redo on the CPU."""
+    """Relax on the worker's device; a crystal that runs out of GPU memory is marked failed."""
+    oom = False
     try:
         result = relax_and_score(structure, _STATE["model"], _STATE["relaxer"], fmax, steps)
         result["device"] = _STATE["device"]
         return result
     except torch.OutOfMemoryError:
-        pass  # leave the except block first, so its traceback stops holding GPU tensors
+        oom = True  # leave the except block first, so its traceback stops holding GPU tensors
     finally:
         if _STATE["device"].startswith("cuda"):
             torch.cuda.empty_cache()
-    if "cpu" not in _STATE:
-        _STATE["cpu"] = _load("cpu")
-    result = relax_and_score(structure, *_STATE["cpu"], fmax, steps)
-    result["device"] = "cpu (after GPU out of memory)"
-    return result
+    assert oom
+    return {"failed": "graph too large (GPU out of memory)", "device": _STATE["device"]}
 
 
 def _relax_chunk(job: tuple) -> tuple[str, int, float]:
     """Relax one chunk of crystals and write it; returns (path, crystals relaxed, seconds).
 
-    With previous records (--retry_errors), only the crystals that failed are redone.
+    With previous records (--retry_errors), only the crystals whose record has an error are redone.
     """
     path, items, fmax, steps, previous = job
     start = time.perf_counter()
@@ -115,7 +111,7 @@ def _relax_chunk(job: tuple) -> tuple[str, int, float]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--samples", type=Path, nargs="+", required=True)
-    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--threads", type=int, default=2, help="torch threads per worker")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--chunk", type=int, default=10, help="crystals per chunk file")
@@ -184,11 +180,11 @@ def main() -> None:
             )
             relaxed = [r for r in records if "m_align" in r]
             errors = sum("error" in r for r in records)
-            on_cpu = sum(r.get("device", "").startswith("cpu (") for r in relaxed)
+            failed = sum("failed" in r for r in records)
             print(
                 f"{out / 'chgnet.pt'}: {len(records)} crystals, {len(relaxed)} relaxed "
-                f"({on_cpu} on CPU after GPU out of memory), "
-                f"{sum(r['converged'] for r in relaxed)} converged, {errors} errors"
+                f"{sum(r['converged'] for r in relaxed)} converged, "
+                f"{failed} failed (graph too large), {errors} errors"
             )
 
 
